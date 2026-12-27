@@ -20,7 +20,7 @@ Last checked: 2026-12-28
 - A complete Android Gradle build and APK installation test have not yet been completed.
 - Java source parsing was checked, but full compilation requires Android SDK framework classes and Gradle.
 - The source archive does not include `libffmpeg.so` for any ABI. Export/processing will report the missing runtime until a legally redistributable Android FFmpeg build is added under `app/src/main/jniLibs/<abi>/libffmpeg.so`.
-- The GitHub repository currently contains documentation only; the complete source tree still needs to be synchronized before the Actions build can produce an APK.
+- The GitHub repository currently contains the Gradle configuration, manifest, workflow, and documentation, but the Java source tree and drawable/resource files are not yet present. The complete source tree must be synchronized before the Actions build can produce an APK.
 
 ## CI
 
