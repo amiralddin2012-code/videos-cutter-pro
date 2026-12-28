@@ -13,12 +13,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Fetch the named branch instead of the event SHA; the latter failed
-          # on this repository with 'couldn't find remote ref <sha>'.
-          ref: main
+      - name: Download source archive (SHA-256 Git object format workaround)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            --output source.tar.gz
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+          shopt -s dotglob
+          mv source/* .
+          rmdir source
+          rm source.tar.gz
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
