@@ -1,0 +1,13 @@
+// CI-only dependency alignment: Media3 1.11.x requires compileSdk 36.
+// Keep the app on compileSdk 35 / AGP 8.7.3 by resolving the Media3 family
+// consistently to 1.5.1, which supports the existing API surface and toolchain.
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'androidx.media3') {
+                details.useVersion('1.5.1')
+                details.because('Align Media3 with compileSdk 35 and AGP 8.7.3.')
+            }
+        }
+    }
+}
