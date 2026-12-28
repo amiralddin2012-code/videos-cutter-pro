@@ -29,6 +29,18 @@ jobs:
           mv source/* .
           rmdir source
           rm source.tar.gz
+      - name: Overlay complete source bundle when uploaded
+        run: |
+          set -euo pipefail
+          if [[ -f source-bundle.zip ]]; then
+            rm -rf "$RUNNER_TEMP/vcp-source"
+            mkdir -p "$RUNNER_TEMP/vcp-source"
+            unzip -q source-bundle.zip -d "$RUNNER_TEMP/vcp-source"
+            test -d "$RUNNER_TEMP/vcp-source/videos-cutter-pro"
+            cp -a "$RUNNER_TEMP/vcp-source/videos-cutter-pro/." .
+          else
+            echo "source-bundle.zip not present; checking repository source tree as-is."
+          fi
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
