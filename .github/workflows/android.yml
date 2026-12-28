@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Download source archive (SHA-256 Git object format workaround)
         env:
@@ -65,14 +66,24 @@ jobs:
       - name: Verify complete Android source tree
         run: |
           set -euo pipefail
-          test -s app/src/main/java/com/karam/videocutter/MainActivity.java || { echo "::error::Application Java sources are missing from the repository. Sync the complete project archive before building."; exit 1; }
+          test -s app/src/main/java/com/karam/videocutter/MainActivity.java || { echo "::error::Application Java sources are missing. Upload source-bundle.zip to the repository root."; exit 1; }
           test -s app/src/main/java/com/karam/videocutter/FFmpegEngine.java || { echo "::error::FFmpeg engine source is missing."; exit 1; }
           test -s app/src/main/res/values/strings.xml || { echo "::error::Android string resources are missing."; exit 1; }
           test -f app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || { echo "::error::Launcher icon resources are missing."; exit 1; }
           java_count="$(find app/src/main/java -type f -name '*.java' | wc -l)"
-          test "$java_count" -ge 15 || { echo "::error::Expected the complete Java source set (at least 15 files), found $java_count."; exit 1; }
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+          test "$java_count" -ge 15 || { echo "::error::Expected at least 15 Java files, found $java_count."; exit 1; }
+      - name: Verify source and supplied icon
+        run: python3 tools/verify_project.py
+      - name: Verify pinned dependencies and ABI contract
+        run: python3 tools/verify_dependencies.py
+      - name: Run command-builder regression tests
+        run: bash tools/test_cmd.sh
+      - name: Build debug APK and run JVM tests
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Verify FFmpeg native libraries in APK
+        run: python3 tools/check_apk_native_abis.py app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify 16 KB native-library ZIP alignment
+        run: "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
