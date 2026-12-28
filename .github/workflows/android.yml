@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
             --output source.tar.gz
           mkdir source
           tar -xzf source.tar.gz --strip-components=1 -C source
