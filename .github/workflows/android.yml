@@ -82,7 +82,6 @@ jobs:
         run: test -s tools/media3-compat.init.gradle
       - name: Build debug APK and run JVM tests
         run: gradle --no-daemon --init-script tools/media3-compat.init.gradle :app:testDebugUnitTest :app:assembleDebug
-        run: gradle --no-daemon --init-script "$RUNNER_TEMP/media3-compat.init.gradle" :app:testDebugUnitTest :app:assembleDebug
       - name: Verify FFmpeg native libraries in APK
         run: python3 tools/check_apk_native_abis.py app/build/outputs/apk/debug/app-debug.apk
       - name: Verify 16 KB native-library ZIP alignment
