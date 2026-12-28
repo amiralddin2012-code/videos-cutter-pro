@@ -78,22 +78,10 @@ jobs:
         run: python3 tools/verify_dependencies.py
       - name: Run command-builder regression tests
         run: bash tools/test_cmd.sh
-      - name: Configure Media3 compatibility with compileSdk 35
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/media3-compat.init.gradle" <<'EOF'
-          allprojects {
-              configurations.configureEach {
-                  resolutionStrategy.eachDependency { details ->
-                      if (details.requested.group == 'androidx.media3') {
-                          details.useVersion('1.5.1')
-                          details.because('Media3 1.11.x requires compileSdk 36; this project remains on compileSdk 35 and AGP 8.7.3.')
-                      }
-                  }
-              }
-          }
-          EOF
+      - name: Verify Media3 compatibility rule
+        run: test -s tools/media3-compat.init.gradle
       - name: Build debug APK and run JVM tests
+        run: gradle --no-daemon --init-script tools/media3-compat.init.gradle :app:testDebugUnitTest :app:assembleDebug
         run: gradle --no-daemon --init-script "$RUNNER_TEMP/media3-compat.init.gradle" :app:testDebugUnitTest :app:assembleDebug
       - name: Verify FFmpeg native libraries in APK
         run: python3 tools/check_apk_native_abis.py app/build/outputs/apk/debug/app-debug.apk
